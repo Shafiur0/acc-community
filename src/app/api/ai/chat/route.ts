@@ -146,21 +146,17 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  // Ordered from strongest native Bangla quality to fastest lightweight free fallbacks
   const configuredPrimary = process.env.OPENROUTER_MODEL;
   const candidateModels = Array.from(
     new Set(
       [
-        "google/gemma-4-31b-it:free",
-        "google/gemma-4-26b-a4b-it:free",
-        "z-ai/glm-5.3:free",
         configuredPrimary,
+        "google/gemma-4-26b-a4b-it:free",
         "particle-ai/particle-1:free",
-        "liquid/lfm-3-1.7b:free",
         "openrouter/free",
       ].filter(Boolean) as string[]
     )
-  );
+  ).slice(0, 3);
 
   const responseLanguage = rag.detectedBanglaOrBanglish
     ? "Bangla (বাংলা script)"
@@ -182,11 +178,10 @@ export async function POST(req: NextRequest) {
   let answer: string | null = null;
 
   for (const model of candidateModels) {
-    // Keep total budget under ~18s so serverless function always returns crisply
     const elapsed = Date.now() - startedAt;
-    if (elapsed > 15000) break;
+    if (elapsed > 7000) break;
 
-    const perCallTimeout = Math.min(8000, Math.max(3500, 17000 - elapsed));
+    const perCallTimeout = Math.min(5500, Math.max(2500, 8000 - elapsed));
     const result = await trySingleModel(model, apiKey, messages, perCallTimeout);
     if (result.content) {
       answer = result.content;
