@@ -1,0 +1,9 @@
+project_id = "acc-community"
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[auth]
+site_url = "https://acccommunity.vercel.app"
+additional_redirect_urls = ["https://acccommunity.vercel.app/**", "http://localhost:3000/**"]
