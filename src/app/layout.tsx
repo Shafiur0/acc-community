@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { getServerLocale } from "@/i18n/server";
 import { LocaleProvider } from "@/i18n/client";
 import { SITE_CONFIG } from "@/config/site";
 import "./globals.css";
@@ -39,7 +38,7 @@ export const metadata: Metadata = {
   },
 };
 
-const THEME_INIT_SCRIPT = `
+const BOOT_INIT_SCRIPT = `
 (function(){
   try {
     var stored = localStorage.getItem('acc_theme');
@@ -47,23 +46,21 @@ const THEME_INIT_SCRIPT = `
     document.documentElement.setAttribute('data-theme', theme);
     var meta = document.querySelector('meta[name="color-scheme"]');
     if (meta) meta.setAttribute('content', theme);
+    var loc = localStorage.getItem('acc_locale');
+    if (loc === 'bn' || loc === 'en') {
+      document.documentElement.setAttribute('lang', loc);
+    }
   } catch (e) {}
 })();
 `;
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const locale = await getServerLocale();
-
   return (
-    <html
-      lang={locale}
-      data-theme="light"
-      suppressHydrationWarning
-    >
+    <html lang="en" data-theme="light" suppressHydrationWarning>
       <head>
         <meta name="color-scheme" content="light" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -73,10 +70,10 @@ export default async function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: BOOT_INIT_SCRIPT }} />
       </head>
       <body className="min-h-screen bg-page text-ink antialiased selection:bg-mint selection:text-forest">
-        <LocaleProvider initialLocale={locale}>{children}</LocaleProvider>
+        <LocaleProvider>{children}</LocaleProvider>
       </body>
     </html>
   );

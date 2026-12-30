@@ -5,6 +5,7 @@
 
   /* ACC Community Brand Palette */
   --acc-forest: #123b2a;
+  --acc-forest-deep: #0c291d;
   --acc-primary: #1f6b45;
   --acc-emerald: #2f8f62;
   --acc-mint: #dcefe4;
@@ -21,30 +22,31 @@
   /* Semantic Surfaces (Light Default) */
   --bg-page: #f8f7f0;
   --bg-surface: #ffffff;
-  --bg-surface-subtle: #f1f4ef;
+  --bg-surface-subtle: #f0f2ea;
   --bg-surface-tint: #dcefe4;
   --text-primary: #202a24;
-  --text-secondary: #4c5a51;
+  --text-secondary: #435248;
   --text-muted: #6b776e;
-  --border-subtle: #e6eae5;
-  --border-strong: #cdd7ce;
+  --border-subtle: #e3e8e1;
+  --border-strong: #c8d3c9;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg-page: #0e1914;
-  --bg-surface: #14241c;
-  --bg-surface-subtle: #1a2f25;
-  --bg-surface-tint: #1b3a2b;
-  --text-primary: #f2f5f1;
-  --text-secondary: #c5d1c8;
-  --text-muted: #93a498;
-  --border-subtle: #243b2f;
-  --border-strong: #325040;
+  --bg-page: #0b1510;
+  --bg-surface: #122119;
+  --bg-surface-subtle: #182b21;
+  --bg-surface-tint: #1b3829;
+  --text-primary: #f3f6f2;
+  --text-secondary: #c4d1c8;
+  --text-muted: #8ea194;
+  --border-subtle: #21382c;
+  --border-strong: #2f4e3e;
 }
 
 @theme inline {
   --color-forest: var(--acc-forest);
+  --color-forest-deep: var(--acc-forest-deep);
   --color-primary: var(--acc-primary);
   --color-emerald: var(--acc-emerald);
   --color-mint: var(--acc-mint);
@@ -88,13 +90,43 @@ html[lang="bn"] body {
   line-height: 1.75;
 }
 
+/* Architectural Deep Forest Canvas with subtle hairlines & warm radial ambience */
+.bg-architectural-forest {
+  background-color: #123b2a;
+  background-image:
+    radial-gradient(circle at 16% 18%, rgba(47, 143, 98, 0.28) 0%, transparent 48%),
+    radial-gradient(circle at 86% 12%, rgba(214, 179, 106, 0.14) 0%, transparent 40%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+}
+
+/* Editorial Warm Paper Grid */
+.bg-paper-grid {
+  background-image:
+    linear-gradient(to right, rgba(18, 59, 42, 0.038) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(18, 59, 42, 0.038) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+:root[data-theme="dark"] .bg-paper-grid {
+  background-image:
+    linear-gradient(to right, rgba(220, 239, 228, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(220, 239, 228, 0.04) 1px, transparent 1px);
+}
+
+.ledger-num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+}
+
 /* Native dialog top-layer scroll containment (Modern Web Guidance) */
 dialog:modal {
   overscroll-behavior: contain;
 }
 
 dialog::backdrop {
-  background: rgba(18, 59, 42, 0.55);
+  background: rgba(12, 41, 29, 0.62);
   backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;

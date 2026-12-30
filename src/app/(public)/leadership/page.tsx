@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { Award, Users, ShieldCheck, Globe } from "lucide-react";
+import { Users, ShieldCheck, Globe } from "lucide-react";
 import { getPublicLeadership } from "@/lib/data/public";
-import { getServerDictionary } from "@/i18n/server";
-import { pickLocale } from "@/lib/utils/format";
+import { BilingualText } from "@/i18n/client";
+import { PageMasthead } from "@/components/layout/page-masthead";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
 import type { PublicMember } from "@/types/database";
 
 export const metadata: Metadata = {
@@ -18,20 +17,57 @@ export const metadata: Metadata = {
 
 export const revalidate = 60;
 
+const GOVERNANCE_ROLES = [
+  {
+    roleEn: "President",
+    roleBn: "সভাপতি",
+    scopeEn: "Overall strategic oversight, project approvals, and second-person high-value expense authorization.",
+    scopeBn: "সামগ্রিক তত্ত্বাবধান, প্রকল্প অনুমোদন এবং বড় ব্যয়ে দ্বিতীয় অনুমোদনকারী।",
+  },
+  {
+    roleEn: "Vice President",
+    roleBn: "সহ-সভাপতি",
+    scopeEn: "Supports executive coordination, volunteer mobilization, and campaign planning.",
+    scopeBn: "নির্বাহী সমন্বয়, স্বেচ্ছাসেবক পরিচালনা এবং ক্যাম্পেইন পরিকল্পনায় সহায়তা।",
+  },
+  {
+    roleEn: "General Secretary",
+    roleBn: "সাধারণ সম্পাদক",
+    scopeEn: "Manages member onboarding, volunteer application reviews, meetings, and official announcements.",
+    scopeBn: "সদস্য নিবন্ধন, স্বেচ্ছাসেবক আবেদন পর্যালোচনা, সভা ও ঘোষণা পরিচালনা।",
+  },
+  {
+    roleEn: "Treasurer",
+    roleBn: "কোষাধ্যক্ষ",
+    scopeEn: "Stewards donations, private expense receipts, append-only ledger postings, and audited financial reports.",
+    scopeBn: "অনুদান যাচাই, ব্যয়ের রসিদ সংরক্ষণ, অপরিবর্তনীয় খতিয়ান ও আর্থিক প্রতিবেদন প্রস্তুত।",
+  },
+  {
+    roleEn: "Organizing & PR Secretaries",
+    roleBn: "সাংগঠনিক ও প্রচার সম্পাদক",
+    scopeEn: "Field logistics, Ramadan pack assembly, dignity-checked photography, and community outreach.",
+    scopeBn: "মাঠপর্যায়ের ব্যবস্থাপনা, রমজান বিতরণ সমন্বয় এবং মর্যাদাপূর্ণ ডকুমেন্টেশন।",
+  },
+  {
+    roleEn: "Executive Committee Members",
+    roleBn: "কার্যকরী পরিষদ সদস্যবৃন্দ",
+    scopeEn: "Student representatives participating in field execution and peer review.",
+    scopeBn: "মাঠপর্যায়ের বাস্তবায়ন ও তদারকিতে যুক্ত শিক্ষার্থী প্রতিনিধি।",
+  },
+];
+
 function LeaderCard({
   member,
-  locale,
   featured = false,
 }: {
   member: PublicMember;
-  locale: "en" | "bn";
   featured?: boolean;
 }) {
   return (
     <Card
       className={
         featured
-          ? "overflow-hidden border-gold/40 bg-surface shadow-sm"
+          ? "overflow-hidden border-gold/45 bg-surface shadow-md"
           : "overflow-hidden bg-surface"
       }
     >
@@ -41,7 +77,7 @@ function LeaderCard({
             {member.avatar_url ? (
               <Image
                 src={member.avatar_url}
-                alt={pickLocale(locale, member.full_name, member.full_name_bn)}
+                alt={member.full_name}
                 fill
                 sizes="64px"
                 className="object-cover"
@@ -54,15 +90,14 @@ function LeaderCard({
           </div>
           <div className="min-w-0 flex-1">
             <Badge variant={featured ? "gold" : "primary"}>
-              {pickLocale(
-                locale,
-                member.leadership_designation || member.current_role,
-                member.leadership_designation_bn || member.current_role_bn
-              )}
+              <BilingualText
+                en={member.leadership_designation || member.current_role}
+                bn={member.leadership_designation_bn || member.current_role_bn}
+              />
             </Badge>
             <h3 className="mt-2 text-lg font-bold text-ink">
               <Link href={`/members/${member.id}`} className="hover:text-primary">
-                {pickLocale(locale, member.full_name, member.full_name_bn)}
+                <BilingualText en={member.full_name} bn={member.full_name_bn} />
               </Link>
             </h3>
             <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-ink-muted">
@@ -76,7 +111,7 @@ function LeaderCard({
 
         {member.bio_en ? (
           <p className="mt-4 text-sm leading-relaxed text-ink-secondary">
-            {pickLocale(locale, member.bio_en, member.bio_bn)}
+            <BilingualText en={member.bio_en} bn={member.bio_bn} />
           </p>
         ) : null}
 
@@ -104,59 +139,35 @@ function LeaderCard({
 }
 
 export default async function LeadershipPage() {
-  const [{ locale, dict }, leaders] = await Promise.all([
-    getServerDictionary(),
-    getPublicLeadership(),
-  ]);
-
+  const leaders = await getPublicLeadership();
   const executives = leaders.filter((l) => l.leadership_tier === "executive");
   const committee = leaders.filter((l) => l.leadership_tier !== "executive");
 
   return (
     <div>
-      <section className="border-b border-line bg-surface py-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Badge variant="primary">{dict.nav.leadership}</Badge>
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-forest dark:text-white sm:text-4xl">
-            {locale === "bn" ? "কমিউনিটি নেতৃত্ব ও কমিটি" : "Community Leadership"}
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm text-ink-secondary sm:text-base">
-            {locale === "bn"
-              ? "এসিসি কমিউনিটির নির্বাহী নেতৃত্ব এবং কার্যকরী কমিটির সদস্যবৃন্দ। সকল পদবী অ্যাডমিন প্যানেল থেকে হালনাগাদযোগ্য।"
-              : "Accountable student leaders managing ACC Community operations, projects, and financial stewardship."}
-          </p>
-        </div>
-      </section>
+      <PageMasthead
+        eyebrowEn="Governance & Stewardship"
+        eyebrowBn="নেতৃত্ব ও পরিচালনা পর্ষদ"
+        titleEn="Community Leadership"
+        titleBn="কমিউনিটি নেতৃত্ব ও কমিটি"
+        subtitleEn="Accountable student officers managing ACC Community operations, field outreach, and two-person financial verification."
+        subtitleBn="এসিসি কমিউনিটির নির্বাহী নেতৃত্ব এবং কার্যকরী কমিটির সদস্যবৃন্দ। সকল পদবী অ্যাডমিন প্যানেল থেকে হালনাগাদযোগ্য।"
+      />
 
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        {leaders.length === 0 ? (
-          <EmptyState
-            icon={Award}
-            title={dict.common.noData}
-            description={
-              locale === "bn"
-                ? "এখনো কোনো নেতৃত্বের তালিকা প্রকাশিত হয়নি। অ্যাডমিন প্যানেল থেকে অনুমোদিত নেতৃত্বের তথ্য যুক্ত করলে এখানে প্রদর্শিত হবে।"
-                : "No leadership appointments have been published yet. Verified executive and committee profiles added in Admin → Leadership will appear here automatically."
-            }
-          />
-        ) : (
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        {leaders.length > 0 ? (
           <div className="space-y-12">
             {executives.length > 0 ? (
               <div>
                 <div className="flex items-center gap-2.5">
                   <ShieldCheck className="h-5 w-5 text-gold" />
                   <h2 className="text-xl font-bold text-ink">
-                    {locale === "bn" ? "নির্বাহী নেতৃত্ব" : "Executive Leadership"}
+                    <BilingualText en="Executive Leadership" bn="নির্বাহী নেতৃত্ব" />
                   </h2>
                 </div>
                 <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                   {executives.map((member) => (
-                    <LeaderCard
-                      key={member.id}
-                      member={member}
-                      locale={locale}
-                      featured
-                    />
+                    <LeaderCard key={member.id} member={member} featured />
                   ))}
                 </div>
               </div>
@@ -167,16 +178,63 @@ export default async function LeadershipPage() {
                 <div className="flex items-center gap-2.5">
                   <Users className="h-5 w-5 text-primary" />
                   <h2 className="text-xl font-bold text-ink">
-                    {locale === "bn" ? "কার্যকরী কমিটি" : "Executive & Committee Members"}
+                    <BilingualText
+                      en="Executive & Committee Members"
+                      bn="কার্যকরী কমিটি"
+                    />
                   </h2>
                 </div>
                 <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                   {committee.map((member) => (
-                    <LeaderCard key={member.id} member={member} locale={locale} />
+                    <LeaderCard key={member.id} member={member} />
                   ))}
                 </div>
               </div>
             ) : null}
+          </div>
+        ) : (
+          /* Governance Role Architecture Overview (no invented names!) */
+          <div className="space-y-6">
+            <Card className="border-primary/20 bg-surface-tint/40 p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <Badge variant="primary">
+                    <BilingualText
+                      en="Official Committee Structure"
+                      bn="কমিটি কাঠামো"
+                    />
+                  </Badge>
+                  <h2 className="mt-2 text-lg font-bold text-ink">
+                    <BilingualText
+                      en="Leadership Appointments Ready for Publication"
+                      bn="নেতৃত্ব পর্ষদের তালিকা প্রকাশের অপেক্ষায়"
+                    />
+                  </h2>
+                  <p className="mt-1 text-sm text-ink-secondary">
+                    <BilingualText
+                      en="We never display placeholder or fictional officer names. Once verified committee appointments are published in Admin → Leadership, profiles appear here automatically."
+                      bn="আমরা কখনো কাল্পনিক নাম প্রকাশ করি না। অ্যাডমিন → নেতৃত্ব থেকে অনুমোদিত কর্মকর্তাদের প্রোফাইল যুক্ত করলে এখানে স্বয়ংক্রিয়ভাবে প্রদর্শিত হবে।"
+                    />
+                  </p>
+                </div>
+              </div>
+            </Card>
+
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {GOVERNANCE_ROLES.map((item) => (
+                <Card key={item.roleEn} className="p-6">
+                  <Badge variant="gold">
+                    <BilingualText en="Committee Office" bn="পদবী কাঠামো" />
+                  </Badge>
+                  <h3 className="mt-3 text-lg font-bold text-ink">
+                    <BilingualText en={item.roleEn} bn={item.roleBn} />
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+                    <BilingualText en={item.scopeEn} bn={item.scopeBn} />
+                  </p>
+                </Card>
+              ))}
+            </div>
           </div>
         )}
       </section>

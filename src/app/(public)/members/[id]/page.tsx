@@ -4,10 +4,12 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Calendar, ShieldCheck, Award } from "lucide-react";
 import { getPublicMemberById } from "@/lib/data/public";
-import { getServerDictionary } from "@/i18n/server";
-import { formatDhakaDate, pickLocale } from "@/lib/utils/format";
+import { formatDhakaDate } from "@/lib/utils/format";
+import { BilingualText } from "@/i18n/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+
+export const revalidate = 60;
 
 export default async function MemberProfilePage({
   params,
@@ -15,10 +17,7 @@ export default async function MemberProfilePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [{ locale, dict }, member] = await Promise.all([
-    getServerDictionary(),
-    getPublicMemberById(id),
-  ]);
+  const member = await getPublicMemberById(id);
 
   if (!member) notFound();
 
@@ -29,18 +28,18 @@ export default async function MemberProfilePage({
         className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-forest"
       >
         <ArrowLeft className="h-4 w-4" />
-        {dict.common.back}
+        <BilingualText en="Back to Members" bn="সদস্য তালিকায় ফিরুন" />
       </Link>
 
       <Card className="mt-6 overflow-hidden">
-        <div className="h-24 bg-forest" />
+        <div className="bg-architectural-forest h-28" />
         <CardContent className="relative px-6 pb-8 pt-0 sm:px-8">
           <div className="-mt-12 flex flex-col gap-4 sm:flex-row sm:items-end">
-            <div className="relative h-24 w-24 overflow-hidden rounded-2xl border-4 border-surface bg-surface-tint shadow-sm">
+            <div className="relative h-24 w-24 overflow-hidden rounded-2xl border-4 border-surface bg-surface-tint shadow-md">
               {member.avatar_url ? (
                 <Image
                   src={member.avatar_url}
-                  alt={pickLocale(locale, member.full_name, member.full_name_bn)}
+                  alt={member.full_name}
                   fill
                   sizes="96px"
                   className="object-cover"
@@ -54,18 +53,17 @@ export default async function MemberProfilePage({
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-bold text-ink">
-                  {pickLocale(locale, member.full_name, member.full_name_bn)}
+                  <BilingualText en={member.full_name} bn={member.full_name_bn} />
                 </h1>
                 <Badge variant={member.status === "active" ? "success" : "default"}>
                   {member.status}
                 </Badge>
               </div>
-              <p className="text-sm font-medium text-primary">
-                {pickLocale(
-                  locale,
-                  member.leadership_designation || member.current_role,
-                  member.leadership_designation_bn || member.current_role_bn
-                )}
+              <p className="text-sm font-semibold text-primary">
+                <BilingualText
+                  en={member.leadership_designation || member.current_role}
+                  bn={member.leadership_designation_bn || member.current_role_bn}
+                />
               </p>
             </div>
           </div>
@@ -73,7 +71,7 @@ export default async function MemberProfilePage({
           <div className="mt-6 grid gap-4 rounded-xl border border-line bg-page p-4 text-sm sm:grid-cols-3">
             <div>
               <div className="text-xs text-ink-muted">
-                {locale === "bn" ? "সদস্যপদ ধরন" : "Category"}
+                <BilingualText en="Category" bn="সদস্যপদ ধরন" />
               </div>
               <div className="mt-0.5 font-semibold text-ink">
                 {member.membership_category}
@@ -81,23 +79,23 @@ export default async function MemberProfilePage({
             </div>
             <div>
               <div className="text-xs text-ink-muted">
-                {locale === "bn" ? "যোগদানের তারিখ" : "Joining Date"}
+                <BilingualText en="Joining Date" bn="যোগদানের তারিখ" />
               </div>
               <div className="mt-0.5 inline-flex items-center gap-1 font-semibold text-ink">
                 <Calendar className="h-3.5 w-3.5 text-primary" />
-                {formatDhakaDate(member.joining_date, locale)}
+                {formatDhakaDate(member.joining_date)}
               </div>
             </div>
             <div>
               <div className="text-xs text-ink-muted">
-                {locale === "bn" ? "সদস্য আইডি" : "Membership ID"}
+                <BilingualText en="Membership ID" bn="সদস্য আইডি" />
               </div>
               <div className="mt-0.5 font-mono font-semibold text-ink">
-                {member.show_membership_id_public && member.membership_id
-                  ? member.membership_id
-                  : locale === "bn"
-                  ? "ব্যক্তিগত"
-                  : "Private"}
+                {member.show_membership_id_public && member.membership_id ? (
+                  member.membership_id
+                ) : (
+                  <BilingualText en="Private" bn="ব্যক্তিগত" />
+                )}
               </div>
             </div>
           </div>
@@ -105,10 +103,10 @@ export default async function MemberProfilePage({
           {member.bio_en ? (
             <div className="mt-6">
               <h2 className="text-sm font-semibold text-ink">
-                {locale === "bn" ? "পরিচিতি" : "Biography"}
+                <BilingualText en="Biography" bn="পরিচিতি" />
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-                {pickLocale(locale, member.bio_en, member.bio_bn)}
+                <BilingualText en={member.bio_en} bn={member.bio_bn} />
               </p>
             </div>
           ) : null}
@@ -122,11 +120,10 @@ export default async function MemberProfilePage({
 
           <div className="mt-8 flex items-center gap-2 border-t border-line pt-4 text-xs text-ink-muted">
             <ShieldCheck className="h-4 w-4 text-success" />
-            <span>
-              {locale === "bn"
-                ? "ব্যক্তিগত যোগাযোগের তথ্য সুরক্ষার স্বার্থে গোপন রাখা হয়েছে।"
-                : "Personal contact details are never exposed in public profiles."}
-            </span>
+            <BilingualText
+              en="Personal contact details are never exposed in public profiles."
+              bn="ব্যক্তিগত যোগাযোগের তথ্য সুরক্ষার স্বার্থে গোপন রাখা হয়েছে।"
+            />
           </div>
         </CardContent>
       </Card>

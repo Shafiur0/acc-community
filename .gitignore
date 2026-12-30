@@ -29,3 +29,6 @@ Thumbs.db
 # Supabase & Vercel local state
 supabase/.temp/
 .vercel/
+
+.vercel
+.env*

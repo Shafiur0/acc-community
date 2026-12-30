@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { getPublicVideos } from "@/lib/data/public";
-import { getServerDictionary } from "@/i18n/server";
 import { VideosClient } from "@/components/gallery/videos-client";
-import { Badge } from "@/components/ui/badge";
+import { PageMasthead } from "@/components/layout/page-masthead";
 
 export const metadata: Metadata = {
   title: "Videos",
@@ -13,26 +12,18 @@ export const metadata: Metadata = {
 export const revalidate = 60;
 
 export default async function VideosPage() {
-  const [{ locale, dict }, data] = await Promise.all([
-    getServerDictionary(),
-    getPublicVideos(),
-  ]);
+  const data = await getPublicVideos();
 
   return (
     <div>
-      <section className="border-b border-line bg-surface py-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Badge variant="primary">{dict.nav.videos}</Badge>
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-forest dark:text-white sm:text-4xl">
-            {locale === "bn" ? "কমিউনিটি ভিডিও সংগ্রহ" : "Community Videos"}
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm text-ink-secondary sm:text-base">
-            {locale === "bn"
-              ? "ইউটিউবে সংরক্ষিত আমাদের সকল প্রামাণ্যচিত্র ও মাঠপর্যায়ের ভিডিও দেখুন।"
-              : "Privacy-enhanced YouTube videos showcasing our community projects and volunteer stories."}
-          </p>
-        </div>
-      </section>
+      <PageMasthead
+        eyebrowEn="YouTube Field Documentaries"
+        eyebrowBn="ইউটিউব ভিডিও সংগ্রহ"
+        titleEn="Community Videos"
+        titleBn="কমিউনিটি ভিডিও"
+        subtitleEn="Privacy-enhanced YouTube videos documenting our student-led field distributions and campaign stories."
+        subtitleBn="ইউটিউবে সংরক্ষিত আমাদের সকল প্রামাণ্যচিত্র ও মাঠপর্যায়ের ভিডিও দেখুন।"
+      />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <VideosClient videos={data.videos} projects={data.projects} />

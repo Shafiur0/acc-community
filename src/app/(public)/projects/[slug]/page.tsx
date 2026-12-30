@@ -13,9 +13,9 @@ import {
   Target,
 } from "lucide-react";
 import { getProjectBySlug } from "@/lib/data/public";
-import { getServerDictionary } from "@/i18n/server";
 import { PROJECT_CATEGORIES, PROJECT_STATUS_LABELS } from "@/config/site";
-import { formatBDT, formatDhakaDate, pickLocale } from "@/lib/utils/format";
+import { formatBDT, formatDhakaDate } from "@/lib/utils/format";
+import { BilingualText } from "@/i18n/client";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -27,10 +27,7 @@ export default async function ProjectDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [{ locale, dict }, detail] = await Promise.all([
-    getServerDictionary(),
-    getProjectBySlug(slug),
-  ]);
+  const detail = await getProjectBySlug(slug);
 
   if (!detail) notFound();
 
@@ -38,20 +35,22 @@ export default async function ProjectDetailPage({
 
   return (
     <article className="pb-16">
-      {/* Editorial Hero */}
-      <section className="border-b border-line bg-surface py-12">
+      <section className="bg-architectural-forest border-b border-forest-deep py-12 text-white">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <Link
             href="/projects"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-forest"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-gold hover:underline"
           >
             <ArrowLeft className="h-4 w-4" />
-            {dict.common.back}
+            <BilingualText en="Back to Projects" bn="সকল প্রকল্প" />
           </Link>
 
           <div className="mt-5 flex flex-wrap items-center gap-2.5">
-            <Badge variant="primary">
-              {PROJECT_CATEGORIES[project.category][locale]}
+            <Badge variant="gold">
+              <BilingualText
+                en={PROJECT_CATEGORIES[project.category].en}
+                bn={PROJECT_CATEGORIES[project.category].bn}
+              />
             </Badge>
             <Badge
               variant={
@@ -62,91 +61,95 @@ export default async function ProjectDetailPage({
                   : "default"
               }
             >
-              {PROJECT_STATUS_LABELS[project.status][locale]}
+              <BilingualText
+                en={PROJECT_STATUS_LABELS[project.status].en}
+                bn={PROJECT_STATUS_LABELS[project.status].bn}
+              />
             </Badge>
           </div>
 
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-forest dark:text-white sm:text-4xl">
-            {pickLocale(locale, project.title_en, project.title_bn)}
+          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+            <BilingualText en={project.title_en} bn={project.title_bn} />
           </h1>
-          <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-secondary">
-            {pickLocale(locale, project.summary_en, project.summary_bn)}
+          <p className="mt-4 max-w-3xl text-base leading-relaxed text-mint/85">
+            <BilingualText en={project.summary_en} bn={project.summary_bn} />
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-5 text-sm text-ink-muted">
+          <div className="mt-6 flex flex-wrap gap-5 text-sm text-mint/80">
             {project.start_date ? (
               <span className="inline-flex items-center gap-1.5">
-                <Calendar className="h-4 w-4 text-primary" />
-                {formatDhakaDate(project.start_date, locale)}
-                {project.end_date ? ` — ${formatDhakaDate(project.end_date, locale)}` : ""}
+                <Calendar className="h-4 w-4 text-gold" />
+                {formatDhakaDate(project.start_date)}
+                {project.end_date ? ` — ${formatDhakaDate(project.end_date)}` : ""}
               </span>
             ) : null}
             {project.location ? (
               <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-4 w-4 text-primary" />
-                {pickLocale(locale, project.location, project.location_bn)}
+                <MapPin className="h-4 w-4 text-gold" />
+                <BilingualText en={project.location} bn={project.location_bn} />
               </span>
             ) : null}
           </div>
-
-          {project.featured_image_url ? (
-            <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-3xl border border-line bg-surface-subtle">
-              <Image
-                src={project.featured_image_url}
-                alt={pickLocale(locale, project.title_en, project.title_bn)}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 960px"
-                className="object-cover"
-              />
-            </div>
-          ) : null}
         </div>
       </section>
 
-      {/* Main Content + Financial Breakdown */}
       <div className="mx-auto mt-10 max-w-5xl px-4 sm:px-6 lg:px-8">
+        {project.featured_image_url ? (
+          <div className="relative mb-10 aspect-[16/9] overflow-hidden rounded-3xl border border-line bg-surface-subtle shadow-lg">
+            <Image
+              src={project.featured_image_url}
+              alt={project.title_en}
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 960px"
+              className="object-cover"
+            />
+          </div>
+        ) : null}
+
         {/* Financial Summary Strip */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Card className="p-5">
             <div className="flex items-center gap-2 text-xs text-ink-muted">
               <Target className="h-4 w-4 text-primary" />
-              {locale === "bn" ? "পরিকল্পিত বাজেট" : "Planned Budget"}
+              <BilingualText en="Planned Budget" bn="পরিকল্পিত বাজেট" />
             </div>
-            <div className="mt-2 text-xl font-bold text-ink">
-              {formatBDT(project.budget_bdt, locale)}
+            <div className="ledger-num mt-2 text-xl font-extrabold text-ink">
+              {formatBDT(project.budget_bdt)}
             </div>
           </Card>
 
           <Card className="p-5">
             <div className="flex items-center gap-2 text-xs text-ink-muted">
               <Wallet className="h-4 w-4 text-success" />
-              {locale === "bn" ? "যাচাইকৃত অনুদান" : "Verified Donations"}
+              <BilingualText en="Verified Donations" bn="যাচাইকৃত অনুদান" />
             </div>
-            <div className="mt-2 text-xl font-bold text-success">
-              {formatBDT(financial.totalDonationsBdt, locale)}
+            <div className="ledger-num mt-2 text-xl font-extrabold text-success">
+              {formatBDT(financial.totalDonationsBdt)}
             </div>
           </Card>
 
           <Card className="p-5">
             <div className="flex items-center gap-2 text-xs text-ink-muted">
               <TrendingDown className="h-4 w-4 text-warning" />
-              {locale === "bn" ? "প্রকৃত ব্যয়" : "Actual Expenditure"}
+              <BilingualText en="Actual Expenditure" bn="প্রকৃত ব্যয়" />
             </div>
-            <div className="mt-2 text-xl font-bold text-ink">
-              {formatBDT(financial.totalExpensesBdt, locale)}
+            <div className="ledger-num mt-2 text-xl font-extrabold text-ink">
+              {formatBDT(financial.totalExpensesBdt)}
             </div>
           </Card>
 
           <Card className="p-5">
             <div className="flex items-center gap-2 text-xs text-ink-muted">
               <Users className="h-4 w-4 text-primary" />
-              {locale === "bn" ? "উপকারভোগী" : "Beneficiaries"}
+              <BilingualText en="Beneficiaries" bn="উপকারভোগী" />
             </div>
-            <div className="mt-2 text-xl font-bold text-ink">
-              {project.beneficiaries_verified && project.beneficiaries_count !== null
-                ? project.beneficiaries_count.toLocaleString()
-                : dict.common.unverifiedHidden}
+            <div className="ledger-num mt-2 text-xl font-extrabold text-ink">
+              {project.beneficiaries_verified && project.beneficiaries_count !== null ? (
+                project.beneficiaries_count.toLocaleString()
+              ) : (
+                <BilingualText en="Pending verification" bn="যাচাইয়ের অপেক্ষায়" />
+              )}
             </div>
           </Card>
         </div>
@@ -156,19 +159,19 @@ export default async function ProjectDetailPage({
           <div className="space-y-8 lg:col-span-8">
             <Card className="p-6 sm:p-8">
               <h2 className="text-xl font-bold text-ink">
-                {locale === "bn" ? "প্রকল্পের বিবরণ" : "Project Overview"}
+                <BilingualText en="Project Overview" bn="প্রকল্পের বিবরণ" />
               </h2>
               <div className="mt-4 whitespace-pre-line text-sm leading-relaxed text-ink-secondary">
-                {pickLocale(locale, project.description_en, project.description_bn)}
+                <BilingualText en={project.description_en} bn={project.description_bn} />
               </div>
 
               {project.objective_en ? (
                 <div className="mt-6 rounded-xl border border-line bg-page p-5">
                   <h3 className="text-sm font-bold text-forest dark:text-mint">
-                    {locale === "bn" ? "মূল উদ্দেশ্য" : "Project Objective"}
+                    <BilingualText en="Project Objective" bn="মূল উদ্দেশ্য" />
                   </h3>
                   <p className="mt-2 text-sm text-ink-secondary">
-                    {pickLocale(locale, project.objective_en, project.objective_bn)}
+                    <BilingualText en={project.objective_en} bn={project.objective_bn} />
                   </p>
                 </div>
               ) : null}
@@ -179,7 +182,7 @@ export default async function ProjectDetailPage({
               <Card>
                 <CardHeader>
                   <CardTitle>
-                    {locale === "bn" ? "কার্যক্রমের সময়রেখা" : "Project Activity Timeline"}
+                    <BilingualText en="Project Activity Timeline" bn="কার্যক্রমের সময়রেখা" />
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -188,13 +191,13 @@ export default async function ProjectDetailPage({
                       <li key={i} className="relative">
                         <span className="absolute -left-[27px] top-1.5 h-3 w-3 rounded-full bg-primary" />
                         <div className="text-xs font-medium text-ink-muted">
-                          {formatDhakaDate(step.date, locale)}
+                          {formatDhakaDate(step.date)}
                         </div>
                         <div className="font-semibold text-ink">
-                          {pickLocale(locale, step.title_en, step.title_bn)}
+                          <BilingualText en={step.title_en} bn={step.title_bn} />
                         </div>
                         <p className="mt-1 text-sm text-ink-secondary">
-                          {pickLocale(locale, step.description_en, step.description_bn)}
+                          <BilingualText en={step.description_en} bn={step.description_bn} />
                         </p>
                       </li>
                     ))}
@@ -208,20 +211,24 @@ export default async function ProjectDetailPage({
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle>
-                    {locale === "bn"
-                      ? "প্রকল্প-সংশ্লিষ্ট আর্থিক খতিয়ান"
-                      : "Related Financial Transactions"}
+                    <BilingualText
+                      en="Related Financial Transactions"
+                      bn="প্রকল্প-সংশ্লিষ্ট আর্থিক খতিয়ান"
+                    />
                   </CardTitle>
                   <Badge variant="primary">
                     <ShieldCheck className="h-3.5 w-3.5" />
-                    {dict.common.verified}
+                    <BilingualText en="Verified" bn="যাচাইকৃত" />
                   </Badge>
                 </div>
               </CardHeader>
               <CardContent>
                 {transactions.length === 0 ? (
                   <p className="text-sm text-ink-muted">
-                    {dict.transparency.noTransactions}
+                    <BilingualText
+                      en="No verified public ledger transactions recorded for this project yet."
+                      bn="এই প্রকল্পের জন্য এখনো কোনো যাচাইকৃত লেনদেন নথিভুক্ত হয়নি।"
+                    />
                   </p>
                 ) : (
                   <div
@@ -234,9 +241,9 @@ export default async function ProjectDetailPage({
                       <thead className="border-b border-line text-xs text-ink-muted">
                         <tr>
                           <th className="py-2.5 pr-4">ID</th>
-                          <th className="py-2.5 pr-4">{dict.common.date}</th>
+                          <th className="py-2.5 pr-4">Date</th>
                           <th className="py-2.5 pr-4">Description</th>
-                          <th className="py-2.5 text-right">{dict.common.amount}</th>
+                          <th className="py-2.5 text-right">Amount</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-line">
@@ -246,16 +253,16 @@ export default async function ProjectDetailPage({
                               {tx.transaction_code}
                             </td>
                             <td className="py-3 pr-4 whitespace-nowrap text-xs">
-                              {formatDhakaDate(tx.transaction_date, locale)}
+                              {formatDhakaDate(tx.transaction_date)}
                             </td>
                             <td className="py-3 pr-4 text-ink">{tx.description}</td>
                             <td
-                              className={`py-3 text-right font-semibold whitespace-nowrap ${
+                              className={`ledger-num py-3 text-right font-semibold whitespace-nowrap ${
                                 tx.direction === "credit" ? "text-success" : "text-ink"
                               }`}
                             >
                               {tx.direction === "credit" ? "+" : "-"}
-                              {formatBDT(tx.amount_bdt, locale)}
+                              {formatBDT(tx.amount_bdt)}
                             </td>
                           </tr>
                         ))}
@@ -267,17 +274,21 @@ export default async function ProjectDetailPage({
             </Card>
           </div>
 
-          {/* Sidebar: Volunteers */}
           <div className="space-y-6 lg:col-span-4">
             <Card>
               <CardHeader>
                 <CardTitle>
-                  {locale === "bn" ? "যুক্ত স্বেচ্ছাসেবকবৃন্দ" : "Volunteers Involved"}
+                  <BilingualText en="Volunteers Involved" bn="যুক্ত স্বেচ্ছাসেবকবৃন্দ" />
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 {volunteers.length === 0 ? (
-                  <p className="text-sm text-ink-muted">{dict.common.noData}</p>
+                  <p className="text-sm text-ink-muted">
+                    <BilingualText
+                      en="No assigned volunteer roster published yet."
+                      bn="এখনো স্বেচ্ছাসেবক তালিকা যুক্ত হয়নি।"
+                    />
+                  </p>
                 ) : (
                   <ul className="space-y-3">
                     {volunteers.map((v, idx) =>
@@ -287,7 +298,10 @@ export default async function ProjectDetailPage({
                             href={`/members/${v.members.id}`}
                             className="font-medium text-ink hover:text-primary"
                           >
-                            {pickLocale(locale, v.members.full_name, v.members.full_name_bn)}
+                            <BilingualText
+                              en={v.members.full_name}
+                              bn={v.members.full_name_bn}
+                            />
                           </Link>
                           <Badge>{v.role_in_project}</Badge>
                         </li>
@@ -300,10 +314,11 @@ export default async function ProjectDetailPage({
           </div>
         </div>
 
-        {/* Project Gallery */}
         {images.length > 0 ? (
           <div className="mt-12">
-            <h2 className="text-xl font-bold text-ink">{dict.nav.gallery}</h2>
+            <h2 className="text-xl font-bold text-ink">
+              <BilingualText en="Project Gallery" bn="প্রকল্প গ্যালারি" />
+            </h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
               {images.map((img) => (
                 <div
@@ -312,7 +327,7 @@ export default async function ProjectDetailPage({
                 >
                   <Image
                     src={img.thumbnail_url || img.image_url}
-                    alt={pickLocale(locale, img.caption_en, img.caption_bn) || "Project photo"}
+                    alt={img.caption_en || "Project photo"}
                     fill
                     sizes="(max-width: 768px) 100vw, 33vw"
                     className="object-cover"
@@ -323,17 +338,18 @@ export default async function ProjectDetailPage({
           </div>
         ) : null}
 
-        {/* Associated Videos */}
         {videos.length > 0 ? (
           <div className="mt-12">
-            <h2 className="text-xl font-bold text-ink">{dict.nav.videos}</h2>
+            <h2 className="text-xl font-bold text-ink">
+              <BilingualText en="Project Videos" bn="প্রকল্প ভিডিও" />
+            </h2>
             <div className="mt-4 grid gap-6 md:grid-cols-2">
               {videos.map((v) => (
                 <Card key={v.id} className="overflow-hidden">
                   <div className="aspect-video bg-forest">
                     <iframe
                       src={`https://www.youtube-nocookie.com/embed/${v.youtube_video_id}`}
-                      title={pickLocale(locale, v.title_en, v.title_bn)}
+                      title={v.title_en}
                       loading="lazy"
                       allowFullScreen
                       className="h-full w-full border-0"
@@ -341,7 +357,7 @@ export default async function ProjectDetailPage({
                   </div>
                   <CardContent className="pt-4">
                     <h3 className="font-semibold text-ink">
-                      {pickLocale(locale, v.title_en, v.title_bn)}
+                      <BilingualText en={v.title_en} bn={v.title_bn} />
                     </h3>
                   </CardContent>
                 </Card>

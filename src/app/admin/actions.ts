@@ -1,6 +1,12 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { PUBLIC_CACHE_TAG } from "@/lib/data/public";
+
+function invalidatePublicCache() {
+  revalidateTag(PUBLIC_CACHE_TAG);
+  revalidatePath("/", "layout");
+}
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
   assertServerActionPermission,
@@ -97,8 +103,7 @@ export async function saveProjectAction(formData: FormData): Promise<ActionResul
       await recordAuditLog({ actor, action: "create_project", entityType: "projects", entityId: data.id, newValues: payload });
     }
 
-    revalidatePath("/");
-    revalidatePath("/projects");
+    invalidatePublicCache();
     revalidatePath("/admin/projects");
     return { ok: true, message: id ? "Project updated." : "Project created." };
   } catch (err) {
@@ -113,8 +118,7 @@ export async function deleteProjectAction(id: string): Promise<ActionResult> {
     const { error } = await db.from("projects").delete().eq("id", id);
     if (error) return { ok: false, message: error.message };
     await recordAuditLog({ actor, action: "delete_project", entityType: "projects", entityId: id });
-    revalidatePath("/");
-    revalidatePath("/projects");
+    invalidatePublicCache();
     revalidatePath("/admin/projects");
     return { ok: true, message: "Project deleted." };
   } catch (err) {
@@ -242,8 +246,7 @@ export async function verifyDonationAction(
       newValues: { verification_status: decision, amount_bdt: donation.amount_bdt },
     });
 
-    revalidatePath("/");
-    revalidatePath("/transparency");
+    invalidatePublicCache();
     revalidatePath("/admin/finance/donations");
     revalidatePath("/admin/finance/ledger");
     return {
@@ -468,8 +471,7 @@ export async function approveExpenseAction(
       newValues: { amount_bdt: expense.amount_bdt, transaction_code: txCode },
     });
 
-    revalidatePath("/");
-    revalidatePath("/transparency");
+    invalidatePublicCache();
     revalidatePath("/admin/finance/expenses");
     revalidatePath("/admin/finance/ledger");
     return { ok: true, message: "Expense verified and posted to the append-only ledger." };
@@ -530,7 +532,7 @@ export async function createLedgerAdjustmentAction(formData: FormData): Promise<
       newValues: parsed.data,
     });
 
-    revalidatePath("/transparency");
+    invalidatePublicCache();
     revalidatePath("/admin/finance/ledger");
     return {
       ok: true,
@@ -600,8 +602,7 @@ export async function saveMemberAction(formData: FormData): Promise<ActionResult
       await recordAuditLog({ actor, action: "create_member", entityType: "members", entityId: data.id });
     }
 
-    revalidatePath("/members");
-    revalidatePath("/leadership");
+    invalidatePublicCache();
     revalidatePath("/admin/members");
     revalidatePath("/admin/leadership");
     return { ok: true, message: id ? "Member updated." : "Member created." };
@@ -675,9 +676,9 @@ export async function reviewVolunteerApplicationAction(
       newValues: { status, converted_member_id: convertedMemberId },
     });
 
+    invalidatePublicCache();
     revalidatePath("/admin/applications");
     revalidatePath("/admin/members");
-    revalidatePath("/members");
     return {
       ok: true,
       message: convertToMember
@@ -726,7 +727,7 @@ export async function createGalleryAlbumAction(formData: FormData): Promise<Acti
 
     if (error) return { ok: false, message: error.message };
     await recordAuditLog({ actor, action: "create_gallery_album", entityType: "gallery_albums", entityId: data.id });
-    revalidatePath("/gallery");
+    invalidatePublicCache();
     revalidatePath("/admin/gallery");
     return { ok: true, message: "Gallery album created." };
   } catch (err) {
@@ -767,7 +768,7 @@ export async function createGalleryImageAction(formData: FormData): Promise<Acti
     if (error) return { ok: false, message: error.message };
     await recordAuditLog({ actor, action: "create_gallery_image", entityType: "gallery_images", entityId: data.id });
     revalidatePath("/");
-    revalidatePath("/gallery");
+    invalidatePublicCache();
     revalidatePath("/admin/gallery");
     return { ok: true, message: "Photo saved to gallery." };
   } catch (err) {
@@ -789,7 +790,7 @@ export async function updateGalleryImageStatusAction(
     if (error) return { ok: false, message: error.message };
     await recordAuditLog({ actor, action: `gallery_image_${status}`, entityType: "gallery_images", entityId: id });
     revalidatePath("/");
-    revalidatePath("/gallery");
+    invalidatePublicCache();
     revalidatePath("/admin/gallery");
     return { ok: true, message: `Image marked as ${status}.` };
   } catch (err) {
@@ -846,8 +847,7 @@ export async function createVideoAction(formData: FormData): Promise<ActionResul
 
     if (error) return { ok: false, message: error.message };
     await recordAuditLog({ actor, action: "create_video", entityType: "videos", entityId: data.id });
-    revalidatePath("/");
-    revalidatePath("/videos");
+    invalidatePublicCache();
     revalidatePath("/admin/videos");
     return { ok: true, message: "YouTube video added." };
   } catch (err) {
@@ -862,8 +862,7 @@ export async function deleteVideoAction(id: string): Promise<ActionResult> {
     const { error } = await db.from("videos").delete().eq("id", id);
     if (error) return { ok: false, message: error.message };
     await recordAuditLog({ actor, action: "delete_video", entityType: "videos", entityId: id });
-    revalidatePath("/");
-    revalidatePath("/videos");
+    invalidatePublicCache();
     revalidatePath("/admin/videos");
     return { ok: true, message: "Video removed." };
   } catch (err) {
@@ -909,7 +908,7 @@ export async function createEventAction(formData: FormData): Promise<ActionResul
 
     if (error) return { ok: false, message: error.message };
     await recordAuditLog({ actor, action: "create_event", entityType: "events", entityId: data.id });
-    revalidatePath("/");
+    invalidatePublicCache();
     revalidatePath("/admin/events");
     return { ok: true, message: "Event saved." };
   } catch (err) {
@@ -945,7 +944,7 @@ export async function createAnnouncementAction(formData: FormData): Promise<Acti
 
     if (error) return { ok: false, message: error.message };
     await recordAuditLog({ actor, action: "create_announcement", entityType: "announcements", entityId: data.id });
-    revalidatePath("/");
+    invalidatePublicCache();
     revalidatePath("/admin/announcements");
     return { ok: true, message: "Announcement published." };
   } catch (err) {
@@ -1036,10 +1035,7 @@ export async function updateWebsiteSettingAction(
 
     if (error) return { ok: false, message: error.message };
     await recordAuditLog({ actor, action: "update_website_setting", entityType: "website_settings", entityId: key });
-    revalidatePath("/");
-    revalidatePath("/about");
-    revalidatePath("/contact");
-    revalidatePath("/transparency");
+    invalidatePublicCache();
     revalidatePath("/admin/settings");
     return { ok: true, message: `Updated setting "${key}".` };
   } catch (err) {

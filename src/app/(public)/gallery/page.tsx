@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { ShieldCheck } from "lucide-react";
 import { getPublicGallery } from "@/lib/data/public";
-import { getServerDictionary } from "@/i18n/server";
 import { GalleryClient } from "@/components/gallery/gallery-client";
-import { Badge } from "@/components/ui/badge";
+import { PageMasthead } from "@/components/layout/page-masthead";
 
 export const metadata: Metadata = {
   title: "Gallery",
@@ -14,34 +12,18 @@ export const metadata: Metadata = {
 export const revalidate = 60;
 
 export default async function GalleryPage() {
-  const [{ locale, dict }, data] = await Promise.all([
-    getServerDictionary(),
-    getPublicGallery(),
-  ]);
+  const data = await getPublicGallery();
 
   return (
     <div>
-      <section className="border-b border-line bg-surface py-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Badge variant="primary">{dict.nav.gallery}</Badge>
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-forest dark:text-white sm:text-4xl">
-            {locale === "bn" ? "কমিউনিটি ফটো গ্যালারি" : "Community Photo Gallery"}
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm text-ink-secondary sm:text-base">
-            {locale === "bn"
-              ? "শুধুমাত্র অনুমোদিত এবং মানুষের মর্যাদা ও গোপনীয়তা রক্ষা করে ধারণকৃত ছবি এখানে প্রকাশিত হয়।"
-              : "Only approved community photographs are displayed here, upholding the privacy and dignity of everyone receiving assistance."}
-          </p>
-          <div className="mt-4 inline-flex items-center gap-2 text-xs text-ink-muted">
-            <ShieldCheck className="h-4 w-4 text-success" />
-            <span>
-              {locale === "bn"
-                ? "সম্মতি ও মর্যাদা যাচাইকৃত প্রকাশনা"
-                : "Dignity-first publication policy enforced"}
-            </span>
-          </div>
-        </div>
-      </section>
+      <PageMasthead
+        eyebrowEn="Dignity-First Field Photography"
+        eyebrowBn="মর্যাদা-সুরক্ষিত আলোকচিত্র"
+        titleEn="Community Photo Gallery"
+        titleBn="কমিউনিটি ফটো গ্যালারি"
+        subtitleEn="Only approved community photographs are displayed here—upholding the privacy and dignity of everyone receiving assistance."
+        subtitleBn="শুধুমাত্র অনুমোদিত এবং মানুষের মর্যাদা ও গোপনীয়তা রক্ষা করে ধারণকৃত ছবি এখানে প্রকাশিত হয়।"
+      />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <GalleryClient

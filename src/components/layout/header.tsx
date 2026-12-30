@@ -13,6 +13,7 @@ import {
   Sun,
   HeartHandshake,
   ShieldCheck,
+  ArrowUpRight,
 } from "lucide-react";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { Button } from "@/components/ui/button";
@@ -68,52 +69,70 @@ export function Header() {
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
-  const activitiesActive = pathname.startsWith("/gallery") || pathname.startsWith("/videos");
+  const activitiesActive =
+    pathname.startsWith("/gallery") ||
+    pathname.startsWith("/videos") ||
+    pathname.startsWith("/members");
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur-md">
-      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="shrink-0" aria-label="ACC Community Home">
+    <header className="sticky top-0 z-40 border-b border-line/80 bg-surface/90 backdrop-blur-xl">
+      {/* Subtle Top Institutional Trust Ribbon */}
+      <div className="hidden border-b border-line/60 bg-forest-deep text-[11px] text-mint/85 sm:block">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2">
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald animate-pulse" />
+            <span>
+              {locale === "bn"
+                ? "শিক্ষার্থী-নেতৃত্বাধীন সমাজকল্যাণ প্ল্যাটফর্ম · বাংলাদেশ · অপরিবর্তনীয় খতিয়ান (৳)"
+                : "Student-Led Social Welfare Initiative · Bangladesh · Append-Only Verified Ledger (৳)"}
+            </span>
+          </div>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/transparency"
+              className="inline-flex items-center gap-1 font-medium text-gold hover:underline"
+            >
+              {locale === "bn" ? "লাইভ আর্থিক অডিট" : "Live Financial Audit"}
+              <ArrowUpRight className="h-3 w-3" />
+            </Link>
+            <Link href="/admin/dashboard" className="text-mint/75 hover:text-white">
+              {dict.nav.adminPortal}
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto flex h-17 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <Link href="/" prefetch className="shrink-0" aria-label="ACC Community Home">
           <BrandLogo />
         </Link>
 
         {/* Desktop Navigation */}
-        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
-          <Link
-            href="/"
-            className={cn(
-              "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-              isActive("/")
-                ? "bg-surface-tint text-forest"
-                : "text-ink-secondary hover:bg-surface-subtle hover:text-ink"
-            )}
-          >
-            {dict.nav.home}
-          </Link>
-          <Link
-            href="/about"
-            className={cn(
-              "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-              isActive("/about")
-                ? "bg-surface-tint text-forest"
-                : "text-ink-secondary hover:bg-surface-subtle hover:text-ink"
-            )}
-          >
-            {dict.nav.about}
-          </Link>
-          <Link
-            href="/projects"
-            className={cn(
-              "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-              isActive("/projects")
-                ? "bg-surface-tint text-forest"
-                : "text-ink-secondary hover:bg-surface-subtle hover:text-ink"
-            )}
-          >
-            {dict.nav.projects}
-          </Link>
+        <nav
+          aria-label="Main navigation"
+          className="hidden items-center gap-0.5 rounded-full border border-line bg-page/75 p-1 lg:flex"
+        >
+          {[
+            { href: "/", label: dict.nav.home },
+            { href: "/about", label: dict.nav.about },
+            { href: "/projects", label: dict.nav.projects },
+          ].map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              prefetch
+              className={cn(
+                "rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-all",
+                isActive(item.href)
+                  ? "bg-forest text-white shadow-xs"
+                  : "text-ink-secondary hover:text-ink"
+              )}
+            >
+              {item.label}
+            </Link>
+          ))}
 
-          {/* Activities Dropdown (Gallery + Videos) */}
+          {/* Activities Dropdown */}
           <div ref={dropdownRef} className="relative">
             <button
               type="button"
@@ -121,16 +140,16 @@ export function Header() {
               aria-haspopup="menu"
               onClick={() => setActivitiesOpen((v) => !v)}
               className={cn(
-                "inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors cursor-pointer",
+                "inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-all cursor-pointer",
                 activitiesActive
-                  ? "bg-surface-tint text-forest"
-                  : "text-ink-secondary hover:bg-surface-subtle hover:text-ink"
+                  ? "bg-forest text-white shadow-xs"
+                  : "text-ink-secondary hover:text-ink"
               )}
             >
               {dict.nav.activities}
               <ChevronDown
                 className={cn(
-                  "h-4 w-4 transition-transform",
+                  "h-3.5 w-3.5 transition-transform",
                   activitiesOpen && "rotate-180"
                 )}
               />
@@ -138,47 +157,56 @@ export function Header() {
             {activitiesOpen ? (
               <div
                 role="menu"
-                className="absolute left-0 mt-2 w-56 rounded-xl border border-line bg-surface p-1.5 shadow-lg"
+                className="absolute left-0 mt-2.5 w-64 rounded-2xl border border-line bg-surface p-2 shadow-xl"
               >
                 <Link
                   href="/gallery"
+                  prefetch
                   role="menuitem"
                   onClick={() => setActivitiesOpen(false)}
-                  className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-ink transition-colors hover:bg-surface-subtle"
+                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-ink transition-colors hover:bg-surface-subtle"
                 >
-                  <Images className="h-4 w-4 text-primary" />
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-tint text-primary">
+                    <Images className="h-4 w-4" />
+                  </div>
                   <div>
-                    <div className="font-medium">{dict.nav.gallery}</div>
+                    <div className="font-semibold">{dict.nav.gallery}</div>
                     <div className="text-xs text-ink-muted">
-                      {locale === "bn" ? "অনুমোদিত ফটো অ্যালবাম" : "Approved photo albums"}
+                      {locale === "bn" ? "অনুমোদিত ফটো অ্যালবাম" : "Approved field albums"}
                     </div>
                   </div>
                 </Link>
                 <Link
                   href="/videos"
+                  prefetch
                   role="menuitem"
                   onClick={() => setActivitiesOpen(false)}
-                  className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-ink transition-colors hover:bg-surface-subtle"
+                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-ink transition-colors hover:bg-surface-subtle"
                 >
-                  <PlayCircle className="h-4 w-4 text-primary" />
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-tint text-primary">
+                    <PlayCircle className="h-4 w-4" />
+                  </div>
                   <div>
-                    <div className="font-medium">{dict.nav.videos}</div>
+                    <div className="font-semibold">{dict.nav.videos}</div>
                     <div className="text-xs text-ink-muted">
-                      {locale === "bn" ? "ইউটিউব ভিডিও সংগ্রহ" : "YouTube field stories"}
+                      {locale === "bn" ? "ইউটিউব প্রামাণ্যচিত্র" : "YouTube documentaries"}
                     </div>
                   </div>
                 </Link>
                 <Link
                   href="/members"
+                  prefetch
                   role="menuitem"
                   onClick={() => setActivitiesOpen(false)}
-                  className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-ink transition-colors hover:bg-surface-subtle"
+                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-ink transition-colors hover:bg-surface-subtle"
                 >
-                  <HeartHandshake className="h-4 w-4 text-primary" />
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-tint text-primary">
+                    <HeartHandshake className="h-4 w-4" />
+                  </div>
                   <div>
-                    <div className="font-medium">{dict.nav.members}</div>
+                    <div className="font-semibold">{dict.nav.members}</div>
                     <div className="text-xs text-ink-muted">
-                      {locale === "bn" ? "সদস্য তালিকা" : "Member directory"}
+                      {locale === "bn" ? "সদস্য ডিরেক্টরি" : "Verified member directory"}
                     </div>
                   </div>
                 </Link>
@@ -188,34 +216,37 @@ export function Header() {
 
           <Link
             href="/leadership"
+            prefetch
             className={cn(
-              "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              "rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-all",
               isActive("/leadership")
-                ? "bg-surface-tint text-forest"
-                : "text-ink-secondary hover:bg-surface-subtle hover:text-ink"
+                ? "bg-forest text-white shadow-xs"
+                : "text-ink-secondary hover:text-ink"
             )}
           >
             {dict.nav.leadership}
           </Link>
           <Link
             href="/transparency"
+            prefetch
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-all",
               isActive("/transparency")
-                ? "bg-surface-tint text-forest"
-                : "text-ink-secondary hover:bg-surface-subtle hover:text-ink"
+                ? "bg-forest text-white shadow-xs"
+                : "text-ink-secondary hover:text-ink"
             )}
           >
-            <ShieldCheck className="h-4 w-4 text-primary" />
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald" />
             {dict.nav.transparency}
           </Link>
           <Link
             href="/contact"
+            prefetch
             className={cn(
-              "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              "rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-all",
               isActive("/contact")
-                ? "bg-surface-tint text-forest"
-                : "text-ink-secondary hover:bg-surface-subtle hover:text-ink"
+                ? "bg-forest text-white shadow-xs"
+                : "text-ink-secondary hover:text-ink"
             )}
           >
             {dict.nav.contact}
@@ -224,20 +255,19 @@ export function Header() {
 
         {/* Controls & CTA */}
         <div className="hidden items-center gap-2 lg:flex">
-          {/* Language Switcher EN / বাংলা */}
           <div
             role="group"
             aria-label="Language switcher"
-            className="inline-flex items-center rounded-lg border border-line bg-surface-subtle p-0.5 text-xs font-semibold"
+            className="inline-flex items-center rounded-full border border-line bg-page p-0.5 text-xs font-semibold"
           >
             <button
               type="button"
               onClick={() => setLocale("en")}
               aria-pressed={locale === "en"}
               className={cn(
-                "rounded-md px-2.5 py-1 transition-colors cursor-pointer",
+                "rounded-full px-2.5 py-1 transition-colors cursor-pointer",
                 locale === "en"
-                  ? "bg-surface text-forest shadow-xs"
+                  ? "bg-forest text-white shadow-xs"
                   : "text-ink-muted hover:text-ink"
               )}
             >
@@ -248,9 +278,9 @@ export function Header() {
               onClick={() => setLocale("bn")}
               aria-pressed={locale === "bn"}
               className={cn(
-                "rounded-md px-2.5 py-1 transition-colors cursor-pointer",
+                "rounded-full px-2.5 py-1 transition-colors cursor-pointer",
                 locale === "bn"
-                  ? "bg-surface text-forest shadow-xs"
+                  ? "bg-forest text-white shadow-xs"
                   : "text-ink-muted hover:text-ink"
               )}
             >
@@ -262,13 +292,15 @@ export function Header() {
             type="button"
             onClick={toggleTheme}
             aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface text-ink-secondary transition-colors hover:bg-surface-subtle hover:text-ink cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink-secondary transition-colors hover:bg-surface-subtle hover:text-ink cursor-pointer"
           >
             {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
           </button>
 
-          <Button asChild size="sm" variant="primary">
-            <Link href="/volunteer">{dict.nav.volunteerCta}</Link>
+          <Button asChild size="sm" variant="primary" className="rounded-full px-4">
+            <Link href="/volunteer" prefetch>
+              {dict.nav.volunteerCta}
+            </Link>
           </Button>
         </div>
 
@@ -277,7 +309,7 @@ export function Header() {
           <button
             type="button"
             onClick={() => setLocale(locale === "en" ? "bn" : "en")}
-            className="rounded-lg border border-line bg-surface-subtle px-2.5 py-1.5 text-xs font-semibold text-ink cursor-pointer"
+            className="rounded-full border border-line bg-surface-subtle px-3 py-1.5 text-xs font-semibold text-ink cursor-pointer"
           >
             {locale === "en" ? "বাংলা" : "EN"}
           </button>
@@ -285,7 +317,7 @@ export function Header() {
             type="button"
             onClick={toggleTheme}
             aria-label="Toggle color theme"
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface text-ink-secondary cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink-secondary cursor-pointer"
           >
             {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
           </button>
@@ -294,7 +326,7 @@ export function Header() {
             aria-expanded={mobileOpen}
             aria-label="Toggle navigation menu"
             onClick={() => setMobileOpen((v) => !v)}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface text-ink cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink cursor-pointer"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -303,7 +335,7 @@ export function Header() {
 
       {/* Mobile Menu */}
       {mobileOpen ? (
-        <div className="border-t border-line bg-surface px-4 pb-6 pt-3 lg:hidden">
+        <div className="border-t border-line bg-surface px-4 pb-6 pt-3 shadow-xl lg:hidden">
           <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
             {[
               { href: "/", label: dict.nav.home },
@@ -322,7 +354,7 @@ export function Header() {
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
                 className={cn(
-                  "rounded-lg px-3.5 py-2.5 text-sm font-medium",
+                  "rounded-xl px-3.5 py-2.5 text-sm font-semibold",
                   isActive(item.href)
                     ? "bg-surface-tint text-forest"
                     : "text-ink-secondary hover:bg-surface-subtle hover:text-ink"

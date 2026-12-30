@@ -1,4 +1,4 @@
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createPublicSupabaseClient } from "@/lib/supabase/public";
 import { computeFinancialSummary, computeProjectBreakdown } from "@/lib/finance/calculations";
 import { getPublicSettings } from "@/lib/data/public";
 import type {
@@ -39,7 +39,7 @@ export async function buildVerifiedRagContext(
   const sections: string[] = [];
 
   const settings = await getPublicSettings();
-  const supabase = await createServerSupabaseClient();
+  const supabase = createPublicSupabaseClient();
 
   // Organization mission/vision/contact (always compact & useful)
   sections.push(

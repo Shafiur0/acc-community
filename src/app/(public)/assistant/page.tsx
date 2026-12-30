@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { getServerDictionary } from "@/i18n/server";
 import { AccAiAssistant } from "@/components/chatbot/acc-ai-assistant";
-import { Badge } from "@/components/ui/badge";
+import { PageMasthead } from "@/components/layout/page-masthead";
 
 export const metadata: Metadata = {
   title: "ACC AI Assistant",
@@ -9,19 +8,21 @@ export const metadata: Metadata = {
     "Ask the ACC AI Assistant questions grounded strictly in verified ACC Community projects, finances, and governance records.",
 };
 
-export default async function AssistantPage() {
-  const { dict } = await getServerDictionary();
-
+export default function AssistantPage() {
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mb-6">
-        <Badge variant="primary">{dict.nav.assistant}</Badge>
-        <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-forest dark:text-white">
-          {dict.chatbot.name}
-        </h1>
-        <p className="mt-2 text-sm text-ink-secondary">{dict.chatbot.disclaimer}</p>
+    <div>
+      <PageMasthead
+        eyebrowEn="Retrieval-Augmented Assistant"
+        eyebrowBn="এআই সহায়ক"
+        titleEn="ACC AI Assistant"
+        titleBn="এসিসি এআই সহায়ক"
+        subtitleEn="Answers strictly use published ACC Community database records—projects, verified ledger totals, leadership, and volunteering. Private member and donor details are never accessed."
+        subtitleBn="উত্তরসমূহ শুধুমাত্র প্রকাশিত ও যাচাইকৃত রেকর্ডের উপর ভিত্তি করে তৈরি। ব্যক্তিগত তথ্য কখনো শেয়ার করা হয় না।"
+      />
+
+      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+        <AccAiAssistant embedded />
       </div>
-      <AccAiAssistant embedded />
     </div>
   );
 }
