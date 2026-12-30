@@ -14,8 +14,8 @@ export const SITE_CONFIG = {
 
 export const DEVELOPER_INFO = {
   name: "Shafiur Rahman Shfim",
-  role: "Platform Architect & Full-Stack Developer",
-  roleBn: "প্ল্যাটফর্ম আর্কিটেক্ট ও ফুল-স্ট্যাক ডেভেলপার",
+  role: "Deputy Secretary, Student Welfare Wing",
+  roleBn: "ডেপুটি সেক্রেটারি, স্টুডেন্ট ওয়েলফেয়ার উইং",
   photoUrl: "/images/developer-shafiur.jpg",
   portfolio: "https://shafiur-rahaman-shafim.vercel.app/",
   socials: [

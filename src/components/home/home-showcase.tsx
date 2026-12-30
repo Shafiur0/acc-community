@@ -35,6 +35,7 @@ import { PROJECT_CATEGORIES, PROJECT_STATUS_LABELS } from "@/config/site";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { ContributeWays } from "@/components/home/contribute-ways";
 
 const INITIATIVE_PILLARS: Array<{
   key: ProjectCategory;
@@ -1022,6 +1023,7 @@ export function HomeShowcase({ data }: { data: HomePageData }) {
           SCREEN 7: TACTILE STUDENT VOLUNTEER INVITATION
       ===================================================================== */}
       <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
+        <ContributeWays />
         <div className="relative overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-br from-surface-tint via-surface to-surface-tint/60 p-8 sm:p-12 lg:p-14">
           <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-8">
