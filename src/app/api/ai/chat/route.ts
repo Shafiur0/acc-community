@@ -42,7 +42,7 @@ async function callOpenRouter(
     body: JSON.stringify({
       model,
       messages,
-      max_tokens: 450,
+      max_tokens: 800,
       temperature: 0.2,
     }),
     signal: AbortSignal.timeout(18000),
@@ -118,9 +118,9 @@ export async function POST(req: NextRequest) {
   const rag = await buildVerifiedRagContext(message, locale);
   const apiKey = process.env.OPENROUTER_API_KEY;
   const primaryModel =
-    process.env.OPENROUTER_MODEL || "meta-llama/llama-3.3-70b-instruct:free";
+    process.env.OPENROUTER_MODEL || "openrouter/free";
   const fallbackModel =
-    process.env.OPENROUTER_FALLBACK_MODEL || "google/gemma-3-27b-it:free";
+    process.env.OPENROUTER_FALLBACK_MODEL || "openrouter/free";
 
   if (!apiKey || apiKey === "your-openrouter-api-key") {
     return NextResponse.json({
